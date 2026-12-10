@@ -1523,11 +1523,20 @@ function addEvents(){
   addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
   addEventListener('gamepadconnected',e=>{controllerConnected=true;if($('message')){$('message').textContent='КОНТРОЛЛЕР ПОДКЛЮЧЁН';setTimeout(()=>{if($('message')?.textContent==='КОНТРОЛЛЕР ПОДКЛЮЧЁН')$('message').textContent=''},1800);}});
   addEventListener('gamepaddisconnected',()=>{controllerConnected=false;fireHeld=false;moveX=moveY=0;});
-  addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload();if(e.code==='Space'&&!e.repeat)jump()});
+  addEventListener('keydown',e=>{
+    keys[e.code]=true;
+    if(!started||paused||dead||e.repeat)return;
+    if(e.code==='KeyR')reload();
+    if(e.code==='Space'){e.preventDefault();jump();}
+    if(e.code==='KeyC'){crouching=!crouching;const b=$('crouch');if(b){b.classList.toggle('active',crouching);b.textContent=crouching?'ВСТАТЬ':'ПРИСЕСТЬ';}}
+    if(e.code==='KeyQ'){aiming=!aiming;const b=$('aim');if(b){b.classList.toggle('active',aiming);b.textContent=aiming?'ПРИЦЕЛ ✓':'ПРИЦЕЛ';}}
+  });
   addEventListener('keyup',e=>keys[e.code]=false);
   renderer.domElement.addEventListener('click',()=>{if(started&&!dead&&matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});
   addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.25,Math.min(1.25,pitch));}});
-  addEventListener('mousedown',e=>{if(e.button===0)shoot()});
+  addEventListener('mousedown',e=>{if(e.button===0){shoot();fireHeld=true;}else if(e.button===2){aiming=true;$('aim')?.classList.add('active');}});
+  addEventListener('mouseup',e=>{if(e.button===0)fireHeld=false;else if(e.button===2){aiming=false;$('aim')?.classList.remove('active');}});
+  addEventListener('contextmenu',e=>{if(started)e.preventDefault();});
   // Start button is wired by wireMenuStart() so choices are read exactly once.
   $('pauseBtn').addEventListener('click',()=>{if(started&&!dead)togglePause()});
   addEventListener('keydown',e=>{if(e.code==='Escape'&&started&&!dead){e.preventDefault();togglePause()}});
